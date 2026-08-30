@@ -8,16 +8,21 @@
   <!-- Sidebar -->
   <aside class="sa-layout__sidebar">
     <div class="sa-layout__brand">
-      <a routerLink="/super-usuario/dashboard" class="sa-layout__logo">
-        <span class="sa-layout__logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 21s-7-4.35-9.5-8.5C.7 9 2 5 6 5c2 0 3.5 1.5 4 2.5C10.5 6.5 12 5 14 5c4 0 5.3 4 3.5 7.5C15 16.65 12 21 12 21Z"
-                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span class="sa-layout__logo-text">VETNOVA</span>
-      </a>
-      <span class="sa-layout__role-badge">Super Admin</span>
+      <div class="sa-layout__brand-top">
+        <a routerLink="/super-usuario/dashboard" class="sa-layout__logo">
+          <span class="sa-layout__logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21s-7-4.35-9.5-8.5C.7 9 2 5 6 5c2 0 3.5 1.5 4 2.5C10.5 6.5 12 5 14 5c4 0 5.3 4 3.5 7.5C15 16.65 12 21 12 21Z"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="sa-layout__logo-text">VETNOVA</span>
+        </a>
+      </div>
+      <div class="sa-layout__role-badge">
+        <span class="sa-layout__role-badge-dot"></span>
+        <span>Super Admin</span>
+      </div>
     </div>
 
     <nav class="sa-layout__nav">
@@ -59,15 +64,6 @@
         </a>
       }
     </nav>
-
-    <div class="sa-layout__sidebar-footer">
-      <a routerLink="/super-usuario/perfil" routerLinkActive="sa-layout__nav-item--activo" class="sa-layout__nav-item">
-        <span class="sa-layout__nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="sa-layout__nav-text">Mi Perfil</span>
-      </a>
-    </div>
   </aside>
 
   <!-- Main Content -->

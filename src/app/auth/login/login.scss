@@ -34,8 +34,8 @@
     padding: 2rem 2.5rem 2rem;
     color: var(--vn-white);
     background:
-      linear-gradient(180deg, rgba(10, 25, 38, 0.7) 0%, rgba(10, 25, 38, 0.5) 20%, rgba(6, 16, 26, 0.9) 100%),
-      linear-gradient(135deg, var(--vn-navy, #10263a) 0%, #0d3846 50%, var(--vn-teal-dark, #0e7c86) 100%);
+      linear-gradient(135deg, rgba(10, 25, 38, 0.84) 0%, rgba(13, 56, 70, 0.76) 50%, rgba(14, 124, 134, 0.82) 100%),
+      url('/images/login-hero.jpg') center/cover no-repeat;
     min-height: 420px;
 
     @media (max-width: 900px) {

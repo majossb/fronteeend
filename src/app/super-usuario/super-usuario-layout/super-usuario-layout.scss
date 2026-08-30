@@ -34,7 +34,7 @@
 
   // ---------- Sidebar ----------
   &__sidebar {
-    width: 16rem;
+    width: 16.5rem;
     flex-shrink: 0;
     background: var(--vn-white);
     border-right: 1px solid var(--vn-border);
@@ -65,16 +65,22 @@
 
   &__brand {
     display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 2rem;
+    padding: 0 0.35rem;
+  }
+
+  &__brand-top {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 2rem;
-    padding: 0 0.25rem;
   }
 
   &__logo {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     text-decoration: none;
   }
 
@@ -85,32 +91,47 @@
     justify-content: center;
 
     svg {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.55rem;
+      height: 1.55rem;
     }
   }
 
   &__logo-text {
     font-weight: 800;
-    font-size: 1.15rem;
-    letter-spacing: 0.03em;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
     color: var(--vn-navy);
   }
 
   &__role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.68rem;
     font-weight: 700;
-    padding: 0.2rem 0.55rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
     border-radius: 999px;
-    background: rgba(26, 167, 160, 0.12);
-    color: var(--vn-teal-dark);
-    border: 1px solid rgba(26, 167, 160, 0.25);
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    box-shadow: 0 1px 2px rgba(16, 185, 129, 0.06);
+    width: fit-content;
+  }
+
+  &__role-badge-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
   }
 
   &__nav {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.35rem;
     flex: 1;
     overflow-y: auto;
     padding-right: 0.15rem;
@@ -123,12 +144,6 @@
     letter-spacing: 0.06em;
     color: var(--vn-text-muted);
     padding: 0.5rem 0.75rem 0.25rem;
-  }
-
-  &__nav-divider {
-    height: 1px;
-    background: var(--vn-border);
-    margin: 0.65rem 0 0.25rem;
   }
 
   &__nav-item {
@@ -178,12 +193,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  &__sidebar-footer {
-    padding-top: 1rem;
-    border-top: 1px solid var(--vn-border);
-    margin-top: auto;
   }
 
   // ---------- Main Content Area ----------
