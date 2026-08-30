@@ -75,16 +75,7 @@ export class LoginComponent {
           if (modulos.length === 0) {
             this.router.navigate(['/panel/sin-modulos']);
           } else {
-            const moduloConRuta = modulos.find(
-              (m) => m.codigo === 'citas' || m.codigo === 'clientes_pacientes'
-            );
-            if (moduloConRuta?.codigo === 'clientes_pacientes') {
-              this.router.navigate(['/panel/pacientes']);
-            } else if (moduloConRuta?.codigo === 'citas') {
-              this.router.navigate(['/panel/agenda']);
-            } else {
-              this.router.navigate(['/panel/sin-modulos']);
-            }
+            this.router.navigate(['/panel/dashboard']);
           }
         }
       },

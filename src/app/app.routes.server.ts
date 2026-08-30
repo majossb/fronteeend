@@ -6,6 +6,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    path: 'super-usuario/pacientes/:id',
+    renderMode: RenderMode.Server,
+  },
+  {
     path: 'panel/pacientes/:id',
     renderMode: RenderMode.Server,
   },

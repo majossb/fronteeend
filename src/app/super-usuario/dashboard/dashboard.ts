@@ -1,9 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { EmpresaService } from '../../core/services/empresa.service';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu';
 
 interface KpiCard {
   icono: 'agregar' | 'admin' | 'suscripcion' | 'empresas';
@@ -32,7 +30,7 @@ interface ReporteLabel {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, UserMenuComponent],
+  imports: [CommonModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

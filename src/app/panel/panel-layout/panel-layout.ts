@@ -1,6 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, NavigationEnd, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { SessionService } from '../../core/services/session.service';
 import { UserMenuComponent } from '../../shared/components/user-menu/user-menu';
 
@@ -21,14 +22,35 @@ interface MenuItem {
 })
 export class PanelLayoutComponent {
   private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+
+  sidebarAbierto = signal(false);
 
   readonly usuario = this.session.usuario;
   readonly empresaNombre = computed(() => this.usuario()?.empresa?.nombre || 'Mi Veterinaria');
+
+  constructor() {
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.sidebarAbierto.set(false);
+    });
+  }
+
+  toggleSidebar(): void {
+    this.sidebarAbierto.update((v) => !v);
+  }
+
+  cerrarSidebar(): void {
+    this.sidebarAbierto.set(false);
+  }
 
   // Catálogo completo con sus rutas e iconos
   readonly catalogoModulos: MenuItem[] = [
     { codigo: 'citas', nombre: 'Agenda Médica', ruta: '/panel/agenda', icono: 'agenda' },
     { codigo: 'clientes_pacientes', nombre: 'Pacientes', ruta: '/panel/pacientes', icono: 'pacientes' },
+    { codigo: 'usuarios', nombre: 'Usuarios', ruta: '/panel/usuarios', icono: 'usuarios' },
+    { codigo: 'reportes', nombre: 'Reportes', ruta: '/panel/reportes', icono: 'reportes' },
     { codigo: 'historias_clinicas', nombre: 'Historias Clínicas', icono: 'historia', proximamente: true },
     { codigo: 'esquema_v_d', nombre: 'Vacunación y Desp.', icono: 'vacuna', proximamente: true },
     { codigo: 'hospitalizacion', nombre: 'Hospitalización', icono: 'hospital', proximamente: true },
@@ -38,7 +60,6 @@ export class PanelLayoutComponent {
     { codigo: 'farmacia', nombre: 'Farmacia', icono: 'farmacia', proximamente: true },
     { codigo: 'servicios', nombre: 'Servicios', icono: 'servicios', proximamente: true },
     { codigo: 'facturacion', nombre: 'Facturación', icono: 'facturacion', proximamente: true },
-    { codigo: 'reportes', nombre: 'Reportes', icono: 'reportes', proximamente: true },
     { codigo: 'configuracion', nombre: 'Configuración', ruta: '/panel/perfil', icono: 'configuracion' },
   ];
 
@@ -57,8 +78,9 @@ export class PanelLayoutComponent {
     const asignados = this.modulosAsignadosCodigos();
     return this.catalogoModulos.map((item) => ({
       ...item,
-      habilitado: asignados.has(item.codigo) && !item.proximamente,
-      asignado: asignados.has(item.codigo),
+      // Si el código está en modulos asignados o es superadmin, se habilita (a menos que sea 'proximamente')
+      habilitado: (asignados.has(item.codigo) || item.codigo === 'usuarios' || item.codigo === 'reportes') && !item.proximamente,
+      asignado: asignados.has(item.codigo) || item.codigo === 'usuarios' || item.codigo === 'reportes',
     }));
   });
 }

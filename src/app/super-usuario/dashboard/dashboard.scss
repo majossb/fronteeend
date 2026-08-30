@@ -11,147 +11,12 @@
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-.dashboard-page {
-  display: flex;
-  min-height: 100vh;
-  background: var(--vn-bg);
+.dashboard-content {
+  padding: 1.75rem 2rem;
+  min-width: 0;
 
-  // ---------- Sidebar ----------
-  &__sidebar {
-    width: 15rem;
-    flex-shrink: 0;
-    background: var(--vn-white);
-    border-right: 1px solid var(--vn-border);
-    padding: 1.5rem 1.25rem;
-
-    @media (max-width: 1000px) {
-      display: none; // en pantallas angostas se manejaría con un drawer (fuera del alcance de este mockup)
-    }
-  }
-
-  &__logo {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2.5rem;
-    padding-left: 0.25rem;
-  }
-
-  &__logo-icon {
-    color: var(--vn-navy);
-    svg { width: 1.4rem; height: 1.4rem; }
-  }
-
-  &__logo-text {
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.02em;
-    color: var(--vn-navy);
-  }
-
-  &__nav {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  &__nav-divider {
-    height: 1px;
-    background: var(--vn-border);
-    margin: 0.75rem 0 0.25rem;
-  }
-
-  &__nav-section {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--vn-text-muted);
-    padding: 0.25rem 0.75rem 0.35rem;
-  }
-
-  &__nav-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.65rem 0.75rem;
-    border-radius: 0.5rem;
-    color: var(--vn-text-dark);
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    transition: background 0.15s ease;
-
-    svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
-
-    &:hover { background: var(--vn-bg); }
-  }
-
-  // ---------- Main ----------
-  &__main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  &__topbar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    height: 4rem;
-    padding: 0 2rem;
-    background: var(--vn-white);
-    border-bottom: 1px solid var(--vn-border);
-  }
-
-  &__menu-btn {
-    background: none;
-    border: none;
-    padding: 0.25rem;
-    cursor: pointer;
-    color: var(--vn-text-dark);
-    display: none;
-
-    svg { width: 1.4rem; height: 1.4rem; }
-
-    @media (max-width: 1000px) {
-      display: inline-flex;
-    }
-  }
-
-  &__title {
-    margin: 0;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--vn-text-dark);
-  }
-
-  &__topbar-right {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-  }
-
-  &__date {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    color: var(--vn-text-muted);
-    cursor: pointer;
-
-    svg { width: 1rem; height: 1rem; }
-
-    @media (max-width: 640px) {
-      display: none;
-    }
-  }
-
-  &__content {
-    padding: 1.75rem 2rem;
-    flex: 1;
+  @media (max-width: 640px) {
+    padding: 1.25rem 1rem;
   }
 
   &__kpi-row {
@@ -160,8 +25,12 @@
     gap: 1.25rem;
     margin-bottom: 1.75rem;
 
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -174,7 +43,7 @@
       'stats estadisticas'
       'reportes estadisticas';
 
-    @media (max-width: 900px) {
+    @media (max-width: 1000px) {
       grid-template-columns: 1fr;
       grid-template-areas:
         'stats'
@@ -197,6 +66,13 @@
   border: 1px solid var(--vn-border);
   border-radius: 0.75rem;
   padding: 1.1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(16, 38, 58, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 38, 58, 0.06);
+  }
 
   &__icon {
     display: inline-flex;
@@ -219,25 +95,30 @@
   }
 }
 
-// ---------- Stat cards (grid interno de 3 columnas) ----------
-.dashboard-page__stats {
+// ---------- Stat cards ----------
+.dashboard-content__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.25rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .stat-card {
   background: var(--vn-white);
   border: 1px solid var(--vn-border);
   border-radius: 0.75rem;
-  padding: 1rem 1.1rem;
+  padding: 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-height: 6.5rem;
+  box-shadow: 0 1px 3px rgba(16, 38, 58, 0.03);
 
   &__title { font-size: 0.78rem; color: var(--vn-text-muted); }
-  &__value { font-size: 1.4rem; color: var(--vn-text-dark); }
+  &__value { font-size: 1.4rem; font-weight: 700; color: var(--vn-text-dark); }
   &__sparkline { width: 100%; height: 1.5rem; margin-top: auto; }
 }
 
@@ -248,6 +129,7 @@
   border-radius: 0.75rem;
   padding: 1.25rem;
   height: 100%;
+  box-shadow: 0 1px 3px rgba(16, 38, 58, 0.03);
 
   &__header {
     display: flex;
