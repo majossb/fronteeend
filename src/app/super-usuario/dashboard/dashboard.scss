@@ -55,6 +55,21 @@
     gap: 0.35rem;
   }
 
+  &__nav-divider {
+    height: 1px;
+    background: var(--vn-border);
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  &__nav-section {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--vn-text-muted);
+    padding: 0.25rem 0.75rem 0.35rem;
+  }
+
   &__nav-item {
     display: flex;
     align-items: center;
