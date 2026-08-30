@@ -2,11 +2,11 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   {
-    path: 'super-usuario/empresas/:empresaId/suscripciones',
+    path: 'super-usuario/empresas/:empresaId',
     renderMode: RenderMode.Server,
   },
   {
-    path: 'super-usuario/pacientes/:id',
+    path: 'super-usuario/empresas/:empresaId/suscripciones',
     renderMode: RenderMode.Server,
   },
   {

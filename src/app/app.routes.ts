@@ -7,6 +7,7 @@ import { RestablecerContrasenaComponent } from './auth/restablecer-contrasena/re
 import { SuperUsuarioLayoutComponent } from './super-usuario/super-usuario-layout/super-usuario-layout';
 import { DashboardComponent } from './super-usuario/dashboard/dashboard';
 import { EmpresasComponent } from './super-usuario/empresas/empresas';
+import { EmpresaDetalleComponent } from './super-usuario/empresas/empresa-detalle/empresa-detalle';
 import { SuscripcionesComponent } from './super-usuario/suscripciones/suscripciones';
 import { UsuariosAdminComponent } from './super-usuario/usuarios/usuarios';
 import { MonitoreoComponent } from './super-usuario/monitoreo/monitoreo';
@@ -37,7 +38,7 @@ export const routes: Routes = [
   { path: 'recuperar-contrasena', component: RecuperarContrasenaComponent },
   { path: 'restablecer-contrasena', component: RestablecerContrasenaComponent },
 
-  // Rutas exclusivas de Super Administrador (con layout compartido y sidebar persistente)
+  // Rutas exclusivas de Super Administrador (con layout compartido de plataforma)
   {
     path: 'super-usuario',
     component: SuperUsuarioLayoutComponent,
@@ -46,21 +47,19 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'empresas', component: EmpresasComponent },
+      { path: 'empresas/:empresaId', component: EmpresaDetalleComponent },
       { path: 'empresas/:empresaId/suscripciones', component: SuscripcionesComponent },
       { path: 'usuarios', component: UsuariosAdminComponent },
       { path: 'monitoreo', component: MonitoreoComponent },
       { path: 'soporte', component: SoporteComponent },
       { path: 'reportes', component: ReportesAdminComponent },
       { path: 'configuracion', component: ConfiguracionGlobalComponent },
-      { path: 'agenda', component: AgendaComponent },
-      { path: 'pacientes', component: PacientesComponent },
-      { path: 'pacientes/:id', component: PacienteDetalleComponent },
       { path: 'perfil', component: PerfilComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
 
-  // Rutas del Área de Empresa / Tenant (con layout compartido y módulos dinámicos)
+  // Rutas del Área de Empresa / Tenant (con módulos dinámicos según suscripción)
   {
     path: 'panel',
     component: PanelLayoutComponent,

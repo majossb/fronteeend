@@ -1,15 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
 import { SessionService } from '../../core/services/session.service';
 import { UserMenuComponent } from '../../shared/components/user-menu/user-menu';
-import { filter } from 'rxjs';
 
 interface NavItem {
   ruta: string;
   nombre: string;
   icono: string;
-  seccion?: string;
 }
 
 @Component({
@@ -24,34 +23,26 @@ export class SuperUsuarioLayoutComponent {
   private readonly router = inject(Router);
 
   sidebarAbierto = signal(false);
-
   readonly tituloActual = signal('Dashboard');
 
   readonly navPrincipal: NavItem[] = [
     { ruta: '/super-usuario/dashboard', nombre: 'Dashboard', icono: 'dashboard' },
-    { ruta: '/super-usuario/empresas', nombre: 'Veterinarias', icono: 'veterinarias' },
+    { ruta: '/super-usuario/empresas', nombre: 'Empresas Registradas', icono: 'veterinarias' },
     { ruta: '/super-usuario/usuarios', nombre: 'Usuarios', icono: 'usuarios' },
     { ruta: '/super-usuario/monitoreo', nombre: 'Monitoreo', icono: 'monitoreo' },
     { ruta: '/super-usuario/soporte', nombre: 'Soporte', icono: 'soporte' },
-    { ruta: '/super-usuario/reportes', nombre: 'Reportes', icono: 'reportes' },
+    { ruta: '/super-usuario/reportes', nombre: 'Reportes Globales', icono: 'reportes' },
     { ruta: '/super-usuario/configuracion', nombre: 'Configuración Global', icono: 'configuracion' },
   ];
 
-  readonly navModulos: NavItem[] = [
-    { ruta: '/super-usuario/agenda', nombre: 'Agenda Médica', icono: 'agenda' },
-    { ruta: '/super-usuario/pacientes', nombre: 'Pacientes', icono: 'pacientes' },
-  ];
-
   private readonly rutaTitulos: Record<string, string> = {
-    '/super-usuario/dashboard': 'Dashboard',
-    '/super-usuario/empresas': 'Veterinarias',
-    '/super-usuario/usuarios': 'Usuarios',
-    '/super-usuario/monitoreo': 'Monitoreo',
-    '/super-usuario/soporte': 'Soporte',
-    '/super-usuario/reportes': 'Reportes',
+    '/super-usuario/dashboard': 'Dashboard de Plataforma',
+    '/super-usuario/empresas': 'Gestión de Empresas',
+    '/super-usuario/usuarios': 'Usuarios de Plataforma',
+    '/super-usuario/monitoreo': 'Monitoreo del Sistema',
+    '/super-usuario/soporte': 'Centro de Soporte',
+    '/super-usuario/reportes': 'Reportes Globales',
     '/super-usuario/configuracion': 'Configuración Global',
-    '/super-usuario/agenda': 'Agenda Médica',
-    '/super-usuario/pacientes': 'Pacientes',
     '/super-usuario/perfil': 'Mi Perfil',
   };
 
@@ -60,7 +51,6 @@ export class SuperUsuarioLayoutComponent {
       filter((e): e is NavigationEnd => e instanceof NavigationEnd)
     ).subscribe((e) => {
       const url = e.urlAfterRedirects;
-      // Match exact or find the closest parent route
       const titulo = this.rutaTitulos[url] ??
         Object.entries(this.rutaTitulos).find(([ruta]) => url.startsWith(ruta))?.[1] ??
         'Dashboard';
