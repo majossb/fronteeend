@@ -1,9 +1,13 @@
 <div class="dashboard-content">
 
-  <!-- KPI cards -->
+  <!-- KPI cards interactivas -->
   <div class="dashboard-content__kpi-row">
     @for (card of kpiCards(); track card.etiqueta) {
-      <div class="kpi-card">
+      <a
+        [routerLink]="card.ruta"
+        class="kpi-card kpi-card--interactive"
+        [title]="'Ir a ' + card.etiqueta"
+      >
         <span class="kpi-card__icon" [style.background]="card.colorFondo" [style.color]="card.colorIcono">
           @switch (card.icono) {
             @case ('agregar') {
@@ -24,7 +28,13 @@
           <strong>{{ card.valor }}</strong>
           <span>{{ card.etiqueta }}</span>
         </div>
-      </div>
+
+        <span class="kpi-card__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </a>
     }
   </div>
 

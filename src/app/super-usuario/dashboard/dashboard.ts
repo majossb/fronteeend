@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { EmpresaService } from '../../core/services/empresa.service';
 
@@ -9,6 +10,7 @@ interface KpiCard {
   etiqueta: string;
   colorFondo: string;
   colorIcono: string;
+  ruta: string;
 }
 
 interface StatCard {
@@ -30,7 +32,7 @@ interface ReporteLabel {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -40,12 +42,12 @@ export class DashboardComponent implements OnInit {
 
   fechaActual = signal(this.formatearFecha(new Date()));
 
-  // ---------- Tarjetas de acciones rápidas (arriba) ----------
+  // ---------- Tarjetas de acciones rápidas interactivas (arriba) ----------
   kpiCards = signal<KpiCard[]>([
-    { icono: 'agregar', valor: 0, etiqueta: 'Agregar veterinaria', colorFondo: '#e8f1fd', colorIcono: '#3b82f6' },
-    { icono: 'admin', valor: 0, etiqueta: 'Crear Administrador', colorFondo: '#fef6e0', colorIcono: '#f2b90c' },
-    { icono: 'suscripcion', valor: 0, etiqueta: 'Gestionar Suscripcion', colorFondo: '#fdeaea', colorIcono: '#e05a5a' },
-    { icono: 'empresas', valor: 0, etiqueta: 'Ver empresas', colorFondo: '#e9f9ef', colorIcono: '#2fbf6e' },
+    { icono: 'agregar', valor: 0, etiqueta: 'Agregar veterinaria', colorFondo: '#e8f1fd', colorIcono: '#3b82f6', ruta: '/super-usuario/empresas' },
+    { icono: 'admin', valor: 0, etiqueta: 'Crear Administrador', colorFondo: '#fef6e0', colorIcono: '#f2b90c', ruta: '/super-usuario/usuarios' },
+    { icono: 'suscripcion', valor: 0, etiqueta: 'Gestionar Suscripcion', colorFondo: '#fdeaea', colorIcono: '#e05a5a', ruta: '/super-usuario/empresas' },
+    { icono: 'empresas', valor: 0, etiqueta: 'Ver empresas', colorFondo: '#e9f9ef', colorIcono: '#2fbf6e', ruta: '/super-usuario/empresas' },
   ]);
 
   // ---------- Tarjetas de estadísticas pequeñas ----------
@@ -58,150 +60,123 @@ export class DashboardComponent implements OnInit {
     { titulo: 'Distribucion planes', valor: '0%', conSparkline: true },
   ]);
 
-  // ---------- Donut de estadísticas ----------
-  // ⚠️ NOTA: El endpoint para estadísticas de ventas/transacciones (ej. GET /dashboard/estadisticas)
-  // no existe aún en el backend. Se mantiene en 0 con estado visual vacío explícito para no simular datos falsos.
+  // ---------- Donut de transacciones ----------
   transaccionesPorcentaje = signal(0);
+
   estadisticasLegend = signal<EstadisticaLegendItem[]>([
     { nombre: 'Ventas', valor: 0, color: '#3b82f6' },
-    { nombre: 'Distribucion', valor: 0, color: '#f2b90c' },
-    { nombre: 'Retorno', valor: 0, color: '#f0824a' },
+    { nombre: 'Distribucion', valor: 0, color: '#f59e0b' },
+    { nombre: 'Retorno', valor: 0, color: '#ef4444' },
   ]);
 
-  // ---------- Gráfico de reportes (línea) ----------
-  reporteLabels = signal<ReporteLabel[]>([
-    { hora: '10am' }, { hora: '11am' }, { hora: '12am' }, { hora: '01am' },
-    { hora: '02am' }, { hora: '03am' }, { hora: '04am' }, { hora: '05am' },
-    { hora: '06am' }, { hora: '07am' },
-  ]);
-  reporteValores = signal<number[]>(new Array(10).fill(0));
+  // ---------- Gráfica de reportes ----------
   hayDatosReporte = signal(false);
+  puntosReporte = signal<number[]>([0, 0, 0, 0, 0, 0, 0]);
+
+  reporteLabels = signal<ReporteLabel[]>([
+    { hora: '10am' },
+    { hora: '11am' },
+    { hora: '12am' },
+    { hora: '01am' },
+    { hora: '02am' },
+    { hora: '03am' },
+    { hora: '04am' },
+    { hora: '05am' },
+    { hora: '06am' },
+    { hora: '07am' },
+  ]);
 
   ngOnInit(): void {
-    // 1. Llamada al endpoint oficial GET /dashboard/resumen (se mantiene intacto para cuando el backend lo exponga)
+    this.cargarResumen();
+    this.cargarEmpresas();
+  }
+
+  cargarResumen(): void {
     this.dashboardService.resumen().subscribe({
-      next: (resumen) => {
-        const porcentajeActivas =
-          resumen.empresas.total > 0
-            ? Math.round((resumen.empresas.activas / resumen.empresas.total) * 100)
-            : 0;
+      next: (res) => {
+        if (res) {
+          const totalEmpresas = res.empresas?.total ?? 0;
+          const empresasActivas = res.empresas?.activas ?? 0;
+          const totalUsuarios = res.usuarios?.total ?? 0;
+          const suscripcionesActivas = res.suscripciones?.activas ?? 0;
+          const porcentajeActivas = totalEmpresas > 0 ? Math.round((empresasActivas / totalEmpresas) * 100) : 100;
 
-        const porcentajeCrecimiento =
-          resumen.empresas.total > 0
-            ? Math.round((resumen.empresas.nuevas_este_mes / resumen.empresas.total) * 100)
-            : 0;
+          this.kpiCards.update((cards) =>
+            cards.map((c) => {
+              if (c.icono === 'agregar' || c.icono === 'empresas') return { ...c, valor: totalEmpresas };
+              if (c.icono === 'admin') return { ...c, valor: totalUsuarios };
+              if (c.icono === 'suscripcion') return { ...c, valor: suscripcionesActivas };
+              return c;
+            })
+          );
 
-        this.statCards.update((cards) =>
-          cards.map((card) => {
-            switch (card.titulo) {
-              case 'Veterinarias Registradas':
-                return { ...card, valor: `${resumen.empresas.total}` };
-              case 'Usuarios por mes':
-                return { ...card, valor: `${resumen.usuarios.activos}` };
-              case 'Crecimiento empresas':
-                return { ...card, valor: `${porcentajeCrecimiento}%` };
-              case 'Veterinarias activas':
-                return { ...card, valor: `${porcentajeActivas}%` };
-              default:
-                return card;
-            }
-          })
-        );
-
-        this.kpiCards.update((cards) =>
-          cards.map((card) => {
-            if (card.icono === 'empresas' || card.icono === 'agregar') {
-              return { ...card, valor: resumen.empresas.total };
-            }
-            if (card.icono === 'suscripcion') {
-              return { ...card, valor: resumen.suscripciones?.activas || resumen.empresas.activas };
-            }
-            if (card.icono === 'admin') {
-              return { ...card, valor: resumen.usuarios?.activos || 0 };
-            }
-            return card;
-          })
-        );
+          this.statCards.update((cards) =>
+            cards.map((c) => {
+              if (c.titulo === 'Veterinarias Registradas') return { ...c, valor: String(totalEmpresas) };
+              if (c.titulo === 'Usuarios por mes') return { ...c, valor: String(totalUsuarios) };
+              if (c.titulo === 'Veterinarias activas') return { ...c, valor: `${porcentajeActivas}%` };
+              return c;
+            })
+          );
+        }
       },
-      error: () => {
-        // Fallback silencioso: se calculan datos reales a partir de los endpoints que SÍ existen hoy
-      },
+      error: () => {},
     });
+  }
 
-    // 2. Cálculo dinámico en tiempo real con datos de EmpresaService.listar() (disponible hoy)
+  cargarEmpresas(): void {
     this.empresaService.listar().subscribe({
       next: (res) => {
-        const lista = res.data || [];
-        const total = res.total ?? lista.length;
-        const activas = lista.filter((e) => e.estado === 'activa').length;
-
-        const ahora = new Date();
-        const mesActual = ahora.getMonth();
-        const anioActual = ahora.getFullYear();
-
-        const creadasMes = lista.filter((e) => {
-          if (!e.creado_en) return false;
-          const fecha = new Date(e.creado_en);
-          return fecha.getMonth() === mesActual && fecha.getFullYear() === anioActual;
-        }).length;
-
+        const total = res.total ?? res.data.length;
+        const activas = res.data.filter((e) => e.estado === 'activa').length;
         const porcentajeActivas = total > 0 ? Math.round((activas / total) * 100) : 0;
-        const porcentajeCrecimiento = total > 0 ? Math.round((creadasMes / total) * 100) : 0;
-
-        this.statCards.update((cards) =>
-          cards.map((card) => {
-            switch (card.titulo) {
-              case 'Veterinarias Registradas':
-                return { ...card, valor: `${total}` };
-              case 'Crecimiento empresas':
-                return { ...card, valor: `${porcentajeCrecimiento}%` };
-              case 'Veterinarias activas':
-                return { ...card, valor: `${porcentajeActivas}%` };
-              default:
-                return card;
-            }
-          })
-        );
 
         this.kpiCards.update((cards) =>
-          cards.map((card) => {
-            switch (card.icono) {
-              case 'agregar':
-              case 'empresas':
-                return { ...card, valor: total };
-              case 'suscripcion':
-                return { ...card, valor: activas };
-              default:
-                return card;
+          cards.map((c) => {
+            if (c.icono === 'agregar' || c.icono === 'empresas') {
+              return { ...c, valor: total };
             }
+            return c;
+          })
+        );
+
+        this.statCards.update((cards) =>
+          cards.map((c) => {
+            if (c.titulo === 'Veterinarias Registradas') {
+              return { ...c, valor: String(total) };
+            }
+            if (c.titulo === 'Veterinarias activas') {
+              return { ...c, valor: `${porcentajeActivas}%` };
+            }
+            return c;
           })
         );
       },
-      error: () => {
-        // Manejo silencioso si el backend estuviera desconectado
-      },
+      error: () => {},
     });
+  }
+
+  puntosLinea(ancho: number, alto: number): string {
+    const datos = this.puntosReporte();
+    if (!datos.length) return '';
+
+    const max = Math.max(...datos, 100);
+    const pasoX = ancho / (datos.length - 1);
+
+    return datos
+      .map((valor, i) => {
+        const x = i * pasoX;
+        const y = alto - (valor / max) * alto;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
   }
 
   private formatearFecha(fecha: Date): string {
-    const dia = String(fecha.getDate()).padStart(2, '0');
-    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-    const anio = fecha.getFullYear();
-    return `${dia}-${mes}-${anio}`;
-  }
-
-  /** Convierte el arreglo de valores en puntos "x,y" para el <polyline> del SVG. */
-  puntosLinea(ancho: number, alto: number): string {
-    const valores = this.reporteValores();
-    const max = 100; // escala fija 0-100 como en el mockup
-    const paso = ancho / (valores.length - 1);
-
-    return valores
-      .map((valor, i) => {
-        const x = i * paso;
-        const y = alto - (valor / max) * alto;
-        return `${x},${y}`;
-      })
-      .join(' ');
+    return new Intl.DateTimeFormat('es-CO', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(fecha);
   }
 }

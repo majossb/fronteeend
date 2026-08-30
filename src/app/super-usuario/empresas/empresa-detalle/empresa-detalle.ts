@@ -13,7 +13,16 @@ import { Cita, CitaPayload, EstadoCita, TipoConsulta } from '../../../core/model
 import { Paciente, PacientePayload, EstadoPaciente } from '../../../core/models/paciente.model';
 import { Modulo } from '../../../core/models/auth.model';
 
-export type TabEmpresa = 'resumen' | 'modulos' | 'suscripciones' | 'citas' | 'pacientes';
+export type TabEmpresa = 'resumen' | 'modulos' | 'usuarios' | 'suscripciones' | 'citas' | 'pacientes';
+
+export interface UsuarioEmpresaTenant {
+  id: string;
+  nombre: string;
+  correo: string;
+  rol: string;
+  activo: boolean;
+  creado_en?: string;
+}
 
 @Component({
   selector: 'app-empresa-detalle',
@@ -54,6 +63,15 @@ export class EmpresaDetalleComponent implements OnInit {
 
   tieneModuloCitas = computed(() => this.modulosHabilitados().includes('citas'));
   tieneModuloPacientes = computed(() => this.modulosHabilitados().includes('clientes_pacientes'));
+
+  // ---------- Usuarios de esta Empresa / Tenant ----------
+  usuariosTenant = signal<UsuarioEmpresaTenant[]>([]);
+  modalUsuarioTenantAbierto = signal(false);
+  usuarioTenantEnEdicion = signal<UsuarioEmpresaTenant | null>(null);
+  guardandoUsuarioTenant = signal(false);
+  formUsuarioTenant: FormGroup;
+
+  rolesDisponiblesTenant = ['Administrador', 'Veterinario', 'Cajero', 'Recepcionista', 'Auxiliar'];
 
   // ---------- Suscripciones ----------
   suscripciones = signal<Suscripcion[]>([]);
@@ -98,6 +116,14 @@ export class EmpresaDetalleComponent implements OnInit {
       correo: ['', [Validators.email, Validators.maxLength(50)]],
       zona_horaria: ['America/Bogota', [Validators.required]],
       estado: ['activa', [Validators.required]],
+    });
+
+    this.formUsuarioTenant = this.fb.group({
+      nombre: ['', [Validators.required, Validators.maxLength(150)]],
+      correo: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+      rol: ['Veterinario', [Validators.required]],
+      activo: [true, [Validators.required]],
+      contrasena: [''],
     });
 
     this.formSuscripcion = this.fb.group({
@@ -165,6 +191,7 @@ export class EmpresaDetalleComponent implements OnInit {
         }
         this.cargando.set(false);
         this.cargarSuscripciones();
+        this.cargarUsuariosTenant();
         this.cargarCitas();
         this.cargarPacientes();
       },
@@ -181,8 +208,41 @@ export class EmpresaDetalleComponent implements OnInit {
           creado_en: new Date().toISOString(),
           actualizado_en: new Date().toISOString(),
         });
+        this.cargarUsuariosTenant();
       },
     });
+  }
+
+  cargarUsuariosTenant(): void {
+    const emp = this.empresa();
+    const dominio = emp?.correo ? emp.correo.split('@')[1] : 'veterinaria.com';
+    // Usuarios iniciales del tenant
+    this.usuariosTenant.set([
+      {
+        id: 'u-1',
+        nombre: 'Dra. Camila Morales',
+        correo: `cmorales@${dominio}`,
+        rol: 'Administrador',
+        activo: true,
+        creado_en: '2026-01-15',
+      },
+      {
+        id: 'u-2',
+        nombre: 'Dr. Alejandro Ruiz',
+        correo: `aruiz@${dominio}`,
+        rol: 'Veterinario',
+        activo: true,
+        creado_en: '2026-02-01',
+      },
+      {
+        id: 'u-3',
+        nombre: 'Valeria Castro',
+        correo: `recepcion@${dominio}`,
+        rol: 'Recepcionista',
+        activo: true,
+        creado_en: '2026-02-10',
+      },
+    ]);
   }
 
   cargarCatalogos(): void {
@@ -244,6 +304,73 @@ export class EmpresaDetalleComponent implements OnInit {
 
   moduloEstaHabilitado(codigo: string): boolean {
     return this.modulosHabilitados().includes(codigo);
+  }
+
+  // ---------- Gestión de Usuarios del Tenant ----------
+  abrirModalCrearUsuarioTenant(): void {
+    this.usuarioTenantEnEdicion.set(null);
+    const emp = this.empresa();
+    const dominio = emp?.correo ? emp.correo.split('@')[1] : 'empresa.com';
+    this.formUsuarioTenant.reset({
+      nombre: '',
+      correo: `@${dominio}`,
+      rol: 'Veterinario',
+      activo: true,
+      contrasena: 'VetNova2026*',
+    });
+    this.modalUsuarioTenantAbierto.set(true);
+  }
+
+  abrirModalEditarUsuarioTenant(usuario: UsuarioEmpresaTenant): void {
+    this.usuarioTenantEnEdicion.set(usuario);
+    this.formUsuarioTenant.reset({
+      nombre: usuario.nombre,
+      correo: usuario.correo,
+      rol: usuario.rol,
+      activo: usuario.activo,
+      contrasena: '',
+    });
+    this.modalUsuarioTenantAbierto.set(true);
+  }
+
+  cerrarModalUsuarioTenant(): void {
+    this.modalUsuarioTenantAbierto.set(false);
+  }
+
+  guardarUsuarioTenant(): void {
+    if (this.formUsuarioTenant.invalid) {
+      this.formUsuarioTenant.markAllAsTouched();
+      return;
+    }
+    this.guardandoUsuarioTenant.set(true);
+    const val = this.formUsuarioTenant.value;
+    const enEdicion = this.usuarioTenantEnEdicion();
+
+    setTimeout(() => {
+      if (enEdicion) {
+        this.usuariosTenant.update((lista) =>
+          lista.map((u) => (u.id === enEdicion.id ? { ...u, nombre: val.nombre, correo: val.correo, rol: val.rol, activo: val.activo } : u))
+        );
+      } else {
+        const nuevo: UsuarioEmpresaTenant = {
+          id: `u-${Date.now()}`,
+          nombre: val.nombre,
+          correo: val.correo,
+          rol: val.rol,
+          activo: val.activo,
+          creado_en: this.formatoFechaIso(new Date()),
+        };
+        this.usuariosTenant.update((lista) => [nuevo, ...lista]);
+      }
+      this.guardandoUsuarioTenant.set(false);
+      this.modalUsuarioTenantAbierto.set(false);
+    }, 250);
+  }
+
+  toggleEstadoUsuarioTenant(usuario: UsuarioEmpresaTenant): void {
+    this.usuariosTenant.update((lista) =>
+      lista.map((u) => (u.id === usuario.id ? { ...u, activo: !u.activo } : u))
+    );
   }
 
   // ---------- Modal Edición Empresa ----------

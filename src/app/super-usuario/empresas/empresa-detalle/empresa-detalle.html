@@ -83,7 +83,18 @@
         (click)="tabActiva.set('resumen')"
       >
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
-        <span>Resumen e Información</span>
+        <span>Resumen</span>
+      </button>
+
+      <button
+        type="button"
+        class="tenant-tabs__item"
+        [class.tenant-tabs__item--active]="tabActiva() === 'usuarios'"
+        (click)="tabActiva.set('usuarios')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Usuarios de la Empresa</span>
+        <span class="tenant-tabs__badge">{{ usuariosTenant().length }}</span>
       </button>
 
       <button
@@ -93,7 +104,7 @@
         (click)="tabActiva.set('modulos')"
       >
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7l10 5 10-5-10-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Aprovisionamiento de Módulos</span>
+        <span>Módulos Habilitados</span>
         <span class="tenant-tabs__badge">{{ modulosHabilitados().length }}</span>
       </button>
 
@@ -104,7 +115,7 @@
         (click)="tabActiva.set('suscripciones')"
       >
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="8" width="14" height="11" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" stroke-width="1.7"/></svg>
-        <span>Suscripciones y Planes</span>
+        <span>Suscripciones</span>
         <span class="tenant-tabs__badge">{{ suscripciones().length }}</span>
       </button>
 
@@ -179,16 +190,16 @@
             <h3 class="detail-card__title">Resumen de Uso del Tenant</h3>
             <div class="stats-mini-grid">
               <div class="stat-mini">
+                <span class="stat-mini__num">{{ usuariosTenant().length }}</span>
+                <span class="stat-mini__label">Usuarios Activos</span>
+              </div>
+              <div class="stat-mini">
                 <span class="stat-mini__num">{{ modulosHabilitados().length }}</span>
                 <span class="stat-mini__label">Módulos Habilitados</span>
               </div>
               <div class="stat-mini">
                 <span class="stat-mini__num">{{ suscripciones().length }}</span>
-                <span class="stat-mini__label">Suscripciones Registradas</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini__num">{{ citas().length }}</span>
-                <span class="stat-mini__label">Citas Programadas</span>
+                <span class="stat-mini__label">Suscripciones</span>
               </div>
               <div class="stat-mini">
                 <span class="stat-mini__num">{{ pacientes().length }}</span>
@@ -200,10 +211,112 @@
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               <div>
                 <strong>Aislamiento Multitenant</strong>
-                <p>Todos los datos de agenda, clientes y registros clínicos permanecen estrictamente aislados para esta empresa y su base de datos asignada.</p>
+                <p>Todos los datos de usuarios, agenda, clientes y registros clínicos permanecen estrictamente aislados para esta empresa y su base de datos asignada.</p>
               </div>
             </div>
           </div>
+        </div>
+      }
+
+      <!-- TAB: USUARIOS DE LA EMPRESA -->
+      @if (tabActiva() === 'usuarios') {
+        <div class="tenant-users-tab">
+          <div class="tab-section-header">
+            <div>
+              <h3>Usuarios y Colaboradores de {{ empresa()!.nombre }}</h3>
+              <p>Gestiona los usuarios con credenciales y roles con acceso exclusivo a esta sede/empresa.</p>
+            </div>
+            <button type="button" class="btn-primary" (click)="abrirModalCrearUsuarioTenant()">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Nuevo Usuario de Empresa
+            </button>
+          </div>
+
+          @if (usuariosTenant().length === 0) {
+            <div class="empty-box">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <p>No hay usuarios registrados para esta empresa todavía.</p>
+              <button type="button" class="btn-secondary" (click)="abrirModalCrearUsuarioTenant()">Crear Primer Usuario</button>
+            </div>
+          } @else {
+            <div class="table-card">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>Usuario / Colaborador</th>
+                    <th>Correo Electrónico</th>
+                    <th>Rol en la Empresa</th>
+                    <th>Estado</th>
+                    <th>Fecha Alta</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (user of usuariosTenant(); track user.id) {
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <div class="user-avatar">{{ user.nombre.slice(0, 2).toUpperCase() }}</div>
+                          <span class="font-semibold">{{ user.nombre }}</span>
+                        </div>
+                      </td>
+                      <td>{{ user.correo }}</td>
+                      <td>
+                        <span
+                          class="role-pill"
+                          [class.role-pill--admin]="user.rol === 'Administrador'"
+                          [class.role-pill--vet]="user.rol === 'Veterinario'"
+                          [class.role-pill--cajero]="user.rol === 'Cajero'"
+                          [class.role-pill--recepcion]="user.rol === 'Recepcionista'"
+                        >
+                          {{ user.rol }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="pill" [class.pill--success]="user.activo" [class.pill--muted]="!user.activo">
+                          {{ user.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                      </td>
+                      <td>{{ user.creado_en || '2026-01-01' }}</td>
+                      <td class="text-right">
+                        <div class="action-buttons">
+                          <button
+                            type="button"
+                            class="btn-icon"
+                            title="Editar usuario"
+                            (click)="abrirModalEditarUsuarioTenant(user)"
+                          >
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn-icon"
+                            [class.btn-icon--danger]="user.activo"
+                            [title]="user.activo ? 'Desactivar usuario' : 'Activar usuario'"
+                            (click)="toggleEstadoUsuarioTenant(user)"
+                          >
+                            @if (user.activo) {
+                              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M4.93 4.93l14.14 14.14" stroke="currentColor" stroke-width="1.6"/></svg>
+                            } @else {
+                              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            }
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="multitenant-note mt-4">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <strong>Aislamiento de Usuarios por Tenant</strong>
+                <p>Los usuarios creados aquí pertenecen únicamente al tenant de esta empresa, no tienen acceso a otras empresas ni al panel del Super Admin. Al iniciar sesión, el sistema detecta su empresa y los redirige a su panel exclusivo.</p>
+              </div>
+            </div>
+          }
         </div>
       }
 
@@ -548,6 +661,62 @@
     </div>
   }
 
+  <!-- MODAL CREAR / EDITAR USUARIO DE EMPRESA -->
+  @if (modalUsuarioTenantAbierto()) {
+    <div class="modal-backdrop" (click)="cerrarModalUsuarioTenant()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-card__header">
+          <h2>{{ usuarioTenantEnEdicion() ? 'Editar Usuario de Empresa' : 'Nuevo Usuario para ' + empresa()?.nombre }}</h2>
+          <button type="button" class="btn-close" (click)="cerrarModalUsuarioTenant()">✕</button>
+        </div>
+
+        <form [formGroup]="formUsuarioTenant" (ngSubmit)="guardarUsuarioTenant()">
+          <div class="form-group">
+            <label for="ut_nombre">Nombre Completo *</label>
+            <input id="ut_nombre" type="text" formControlName="nombre" placeholder="Ej: Dra. María López" />
+          </div>
+
+          <div class="form-group">
+            <label for="ut_correo">Correo Electrónico (Login) *</label>
+            <input id="ut_correo" type="email" formControlName="correo" placeholder="mlopez@empresa.com" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ut_rol">Rol en la Empresa *</label>
+              <select id="ut_rol" formControlName="rol">
+                @for (rol of rolesDisponiblesTenant; track rol) {
+                  <option [value]="rol">{{ rol }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ut_activo">Estado</label>
+              <select id="ut_activo" formControlName="activo">
+                <option [ngValue]="true">Activo</option>
+                <option [ngValue]="false">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ut_pass">Contraseña Temporal</label>
+            <input id="ut_pass" type="text" formControlName="contrasena" placeholder="VetNova2026*" />
+            <small class="form-hint">El usuario podrá cambiarla al iniciar sesión en su panel.</small>
+          </div>
+
+          <div class="modal-card__actions">
+            <button type="button" class="btn-secondary" (click)="cerrarModalUsuarioTenant()">Cancelar</button>
+            <button type="submit" class="btn-primary" [disabled]="guardandoUsuarioTenant()">
+              {{ guardandoUsuarioTenant() ? 'Guardando…' : (usuarioTenantEnEdicion() ? 'Actualizar Usuario' : 'Crear Usuario') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
   <!-- MODAL NUEVA SUSCRIPCIÓN -->
   @if (modalSuscripcionAbierto()) {
     <div class="modal-backdrop" (click)="cerrarModalSuscripcion()">
@@ -636,7 +805,7 @@
             </div>
             <div class="form-group">
               <label for="c_hora">Hora *</label>
-              <input id="c_hora" type="time" formControlName="hora" />
+              <input id="c_hora" type="time" formControlName="hora_inicio" />
             </div>
           </div>
 
@@ -661,7 +830,7 @@
     <div class="modal-backdrop" (click)="modalPacienteAbierto.set(false)">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <div class="modal-card__header">
-          <h2>Registrar Paciente en {{ empresa()?.nombre }}</h2>
+          <h2>Registrar Paciente / Cliente en {{ empresa()?.nombre }}</h2>
           <button type="button" class="btn-close" (click)="modalPacienteAbierto.set(false)">✕</button>
         </div>
 
